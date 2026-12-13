@@ -1,53 +1,312 @@
-<p align="center">
-<a href="README.md"><img src="https://img.shields.io/badge/English-27272a?style=for-the-badge&labelColor=09090b" alt="English"></a> <a href="README.ru.md"><img src="https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-18181b?style=for-the-badge&labelColor=09090b" alt="Русский"></a>
-</p>
+<div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=09090b&height=124&text=Voima&fontColor=f4f4f5&fontSize=44&desc=AvaToch&descAlignY=80&descColor=71717a" alt="Voima">
+**English** | [Русский](./README.ru.md)
+
+<img src="./assets/hero.svg" width="900" alt="Voima - Native Audio Panel and Soundpad for Windows 11">
+
+<br>
+
+[**Download Installer**](https://github.com/AvaToch/Voima/releases/latest/download/Voima-Setup-x64.exe) · [**Portable EXE**](https://github.com/AvaToch/Voima/releases/latest/download/Voima-Portable-x64.exe) · [**Latest Release**](https://github.com/AvaToch/Voima/releases/latest) · [**Report a Bug**](https://github.com/AvaToch/Voima/issues)
+
+`Windows 11 x64` `Rust` `Tauri 2` `React` `C++20` `WASAPI` `Windows APO`
+
+</div>
+
+---
 
 # Voima
 
-Mix clips into your selected microphone and hear the mix in your headphones.
+A native audio panel and soundpad for Windows 11.
 
-<a href="https://github.com/AvaToch/Voima/releases/latest"><img src="https://img.shields.io/badge/Download-18181b?style=for-the-badge&labelColor=09090b" alt="Download"></a> <a href="https://github.com/AvaToch/Voima/releases"><img src="https://img.shields.io/badge/Windows%20x64-27272a?style=for-the-badge&labelColor=09090b" alt="Windows x64"></a>
+Mix audio clips into your selected microphone, manage your sound library, record audio and monitor the resulting mix through headphones.
 
-## Architecture
+> [!IMPORTANT]
+> **Your microphone must be configured to 48,000 Hz (48 kHz).**
+>
+> This sample rate is required for correct APO operation and synchronized audio mixing.
+>
+> See [Microphone Configuration](#04--microphone-configuration).
 
-A Tauri and React panel controls a Rust engine, SQLite library and native Windows audio processing object (APO). FFmpeg decodes media.
+## 01 / Download & Releases
 
-## Requirements and limitations
+| Distribution | Description |
+|---|---|
+| [**Installer**](https://github.com/AvaToch/Voima/releases/latest/download/Voima-Setup-x64.exe) | Standard Windows x64 installation |
+| [**Portable EXE**](https://github.com/AvaToch/Voima/releases/latest/download/Voima-Portable-x64.exe) | Portable launcher with application dependencies |
+| [**SHA256SUMS.txt**](https://github.com/AvaToch/Voima/releases/latest/download/SHA256SUMS.txt) | SHA-256 checksums |
+| [**Latest Release**](https://github.com/AvaToch/Voima/releases/latest) | Downloads and release notes |
+| [All Releases](https://github.com/AvaToch/Voima/releases) | Previous versions |
 
-Windows 11 x64, WebView2, headphones and an active microphone that supports Windows audio effects.
+### Installer or Portable?
 
-> **Set the default format to 48,000 Hz (48 kHz).** In Windows, open Settings → System → Sound → More sound settings → Recording. Select the same microphone you use in Voima. Go to Properties → Advanced → Default Format, choose a **48,000 Hz** option and click Apply. Voima requires this sample rate for the APO to work correctly and keep the mix in sync.
+| | Installer | Portable |
+|---|---|---|
+| Standard installation | Yes | No |
+| Application dependencies | Installed with the application | Extracted next to the launcher |
+| Writable application folder | Managed by setup | Required |
+| APO connection | Administrator approval | Administrator approval |
+| Library location | `%LOCALAPPDATA%\Voima` | `%LOCALAPPDATA%\Voima` |
 
-## Download
+> [!NOTE]
+> The portable edition extracts the application and its dependencies next to the executable. Choose a writable folder.
 
-[Installer](https://github.com/AvaToch/Voima/releases/latest/download/Voima-Setup-x64.exe) · [Portable EXE](https://github.com/AvaToch/Voima/releases/latest/download/Voima-Portable-x64.exe) · [SHA-256](https://github.com/AvaToch/Voima/releases/latest/download/SHA256SUMS.txt)
+### Verify your download
 
-The portable launcher extracts the app and its dependencies next to the EXE. Use a writable folder. The library stays in %LOCALAPPDATA%\Voima. Both editions require administrator approval to connect the APO. Close calls and recordings first. Windows Audio, AudioEndpointBuilder and dependent services will restart.
+Download your preferred executable and `SHA256SUMS.txt` from the same release.
 
-Midnight is the default carbon and silver theme. Violet, Ocean, Emerald and Light support custom accents. Use Mic preview with headphones to check the input before recording.
+```powershell
+Get-FileHash .\Voima-*.exe -Algorithm SHA256
+```
 
-## Quick Start & User Guide
+Compare each result with the matching filename in `SHA256SUMS.txt`. Do not proceed if a hash differs.
 
-1. Download either EXE and SHA256SUMS.txt from the same release. Compare the PowerShell hash with the matching filename. Stop if it differs.
+## 02 / Features
 
-   ```powershell
-   Get-FileHash .\Voima-*.exe -Algorithm SHA256
-   ```
+| Feature | Description |
+|---|---|
+| Soundpad | Play audio clips through the selected microphone |
+| Audio monitoring | Listen to the resulting mix using headphones |
+| Microphone preview | Check microphone input before recording |
+| Recording | Capture audio and replay the last take |
+| Loop playback | Repeat the most recent recording |
+| Sound library | Organize imported audio clips |
+| Import options | Copy media or reference the original file |
+| Library backup | Export and restore ZIP archives |
+| Appearance | Five themes and configurable accents |
 
-2. Install Voima or run the portable EXE. Choose your WASAPI output in Settings. Import a short clip as a copy or keep a link to the original file. Test local playback first.
+## 03 / Architecture
 
-3. Select the same microphone in Voima and in your game. If the APO is inactive, close calls, click Connect and approve UAC. Windows Audio will restart. Monitoring defaults to 75% and has a separate volume control.
+```text
+Voima
+├── Desktop Interface
+│   ├── Tauri 2
+│   └── TypeScript / React
+├── Rust Audio Engine
+│   ├── WASAPI
+│   ├── Recording
+│   └── Monitoring
+├── Native Audio Processing
+│   └── C++20 Windows APO
+└── Media Library
+    ├── SQLite / FTS5
+    └── FFmpeg
+```
 
-4. Ctrl+F7 starts or finishes recording. Ctrl+F8 plays the last take once. Ctrl+F9 loops it. Alt+Esc stops playback and monitoring but leaves recording active. Reassign it in Settings to restore the Windows shortcut.
+| Component | Responsibility |
+|---|---|
+| Tauri 2 | Desktop application shell |
+| TypeScript / React | Audio panel and user interface |
+| Rust | Application logic and audio engine |
+| C++20 | Native Windows audio processing |
+| WASAPI | Windows audio device integration |
+| Windows APO | Microphone audio processing and mixing |
+| SQLite FTS5 | Sound library storage and search |
+| FFmpeg | Media decoding |
 
-5. Export the library to ZIP and exit from the tray. Run the installer again for rollback. To uninstall, first run `.\Voima.SetupHelper.exe remove` in an elevated PowerShell from the app folder, then choose Remove in setup. Rollback leaves the APO and library intact. Restore a ZIP only into an empty library.
+### Windows Audio Processing Object
 
-## Feedback & Bug Reports
+Voima uses a native **user-mode Windows Audio Processing Object (APO)** to integrate audio processing with the Windows audio pipeline.
 
-Include the app version, Windows build, steps, expected result and actual result. Remove keys, personal paths and private data from screenshots and logs.
+The APO is a user-mode audio component, not a kernel-mode driver.
 
-[ambroztimur@gmail.com](mailto:ambroztimur@gmail.com) · [GitHub Issues](https://github.com/AvaToch/Voima/issues) · [Telegram @avatoch](https://t.me/avatoch)
+> [!WARNING]
+> Connecting the APO requires administrator approval in both the installer and portable editions.
+>
+> Windows Audio, AudioEndpointBuilder and dependent services will restart during the connection process.
+>
+> Finish calls and recordings before proceeding.
 
-Copyright (c) 2026 AvaToch - [All Rights Reserved](LICENSE)
+## 04 / Microphone Configuration
+
+### Required sample rate: 48,000 Hz
+
+Configure the microphone that you intend to use with Voima.
+
+1. Open Windows **Settings**.
+2. Navigate to **System > Sound**.
+3. Open **More sound settings**.
+4. Select the **Recording** tab.
+5. Select your microphone.
+6. Open **Properties**.
+7. Select **Advanced**.
+8. Find **Default Format**.
+9. Choose an option with **48,000 Hz (48 kHz)**.
+10. Click **Apply**.
+
+```text
+Windows Settings
+└── System
+    └── Sound
+        └── More sound settings
+            └── Recording
+                └── Microphone
+                    └── Properties
+                        └── Advanced
+                            └── Default Format
+                                └── 48,000 Hz
+```
+
+> [!IMPORTANT]
+> Select the same microphone in Windows, Voima and the destination application or game.
+>
+> The required sample rate keeps the APO and audio mix synchronized.
+
+## 05 / Requirements & Limitations
+
+| Requirement | Details |
+|---|---|
+| Operating system | Windows 11 x64 |
+| Runtime | Microsoft Edge WebView2 |
+| Input | Active microphone |
+| Sample rate | **48,000 Hz (48 kHz)** |
+| Audio effects | Microphone support for Windows audio effects |
+| Output | Headphones recommended for monitoring |
+| Permissions | Administrator approval for APO connection |
+
+> [!CAUTION]
+> Use headphones when monitoring your microphone to reduce the risk of acoustic feedback.
+
+The availability of audio effects depends on the selected microphone and its audio driver.
+
+## 06 / Quick Start & User Guide
+
+### Initial setup
+
+1. Download and verify the installer or portable executable.
+2. Install Voima or launch the portable edition.
+3. Configure your microphone to 48 kHz.
+4. Open **Settings**.
+5. Select your WASAPI output device.
+6. Select your microphone.
+7. Import a short audio clip.
+8. Test local playback first.
+
+### Importing audio
+
+| Method | Behavior |
+|---|---|
+| **Copy** | Import a copy of the media into the library |
+| **Link** | Keep a reference to the original media file |
+
+When using linked files, keep the originals available at their existing paths.
+
+### Connecting the microphone
+
+1. Select the same microphone in Voima and the destination application.
+2. Check the APO connection status.
+3. If the APO is inactive, finish calls and recordings.
+4. Click **Connect**.
+5. Approve the Windows UAC prompt.
+6. Wait for the audio services to restart.
+7. Check the result using **Mic preview**.
+
+### Monitoring
+
+Monitoring has its own volume control.
+
+| Parameter | Default |
+|---|---|
+| Monitoring volume | `75%` |
+| Required microphone sample rate | `48 kHz` |
+
+Use headphones to check the input and resulting mix before recording or joining a call.
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| <kbd>Ctrl</kbd> + <kbd>F7</kbd> | Start or finish recording |
+| <kbd>Ctrl</kbd> + <kbd>F8</kbd> | Play the last recording once |
+| <kbd>Ctrl</kbd> + <kbd>F9</kbd> | Loop the last recording |
+| <kbd>Alt</kbd> + <kbd>Esc</kbd> | Stop playback and monitoring |
+
+> [!NOTE]
+> `Alt+Esc` does not stop an active recording.
+>
+> Reassign this shortcut in Settings if you want to restore the original Windows shortcut.
+
+## 07 / Appearance
+
+Voima includes five interface themes.
+
+| Theme | Description |
+|---|---|
+| **Midnight** | Default carbon and silver appearance |
+| Violet | Alternative theme |
+| Ocean | Alternative theme |
+| Emerald | Alternative theme |
+| Light | Light interface |
+
+Custom accent options are available in the appearance settings.
+
+## 08 / Library, Backup & Recovery
+
+### Library location
+
+```text
+%LOCALAPPDATA%\Voima
+```
+
+### Backup
+
+1. Export the sound library to a ZIP archive.
+2. Store the archive in a safe location.
+3. Exit Voima through the system tray.
+
+> [!IMPORTANT]
+> Restore a ZIP backup only into an empty library.
+
+### Rollback
+
+Run the installer again to use its rollback option.
+
+Rollback preserves the APO connection and existing library.
+
+### Uninstall
+
+Before removing Voima, disconnect the registered APO.
+
+1. Export your library if needed.
+2. Close Voima through the system tray.
+3. Open an elevated PowerShell window in the application folder.
+4. Run:
+
+```powershell
+.\Voima.SetupHelper.exe remove
+```
+
+5. Open the installer.
+6. Select **Remove**.
+
+## 09 / Feedback & Bug Reports
+
+Please include:
+
+- Voima version and distribution type
+- Windows version and build
+- Microphone and output device models
+- Configured microphone sample rate
+- APO connection status
+- Steps to reproduce
+- Expected and actual results
+
+> [!CAUTION]
+> Remove credentials, personal paths and private information from screenshots and logs. Do not attach private recordings without permission.
+
+| Contact | Link |
+|---|---|
+| GitHub Issues | [Open an issue](https://github.com/AvaToch/Voima/issues) |
+| Email | [ambroztimur@gmail.com](mailto:ambroztimur@gmail.com) |
+| Telegram | [@avatoch](https://t.me/avatoch) |
+
+---
+
+<div align="center">
+
+[**AvaToch**](https://github.com/AvaToch) · [Website](https://avatoch.github.io/) · [Releases](https://github.com/AvaToch/Voima/releases)
+
+Copyright (c) 2026 AvaToch - All Rights Reserved
+
+[License](./LICENSE)
+
+</div>
