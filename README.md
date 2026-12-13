@@ -6,7 +6,7 @@
 
 # Voima
 
-Mix clips into a ME6S microphone and hear the mix in your headphones.
+Mix clips into your selected microphone and hear the mix in your headphones.
 
 <a href="https://github.com/AvaToch/Voima/releases/latest"><img src="https://img.shields.io/badge/Download-18181b?style=for-the-badge&labelColor=09090b" alt="Download"></a> <a href="https://github.com/AvaToch/Voima/releases"><img src="https://img.shields.io/badge/Windows%20x64-27272a?style=for-the-badge&labelColor=09090b" alt="Windows x64"></a>
 
@@ -16,19 +16,29 @@ A Tauri and React panel controls a Rust engine, SQLite library and native Window
 
 ## Requirements and limitations
 
-Windows 11 x64, WebView2, headphones and ME6S at 48 kHz. This build targets one specific endpoint ID. Even another ME6S can have a different ID. Avoid connecting the APO if your input does not match.
+Windows 11 x64, WebView2, headphones and an active microphone that supports Windows audio effects.
+
+> **Set the default format to 48,000 Hz (48 kHz).** In Windows, open Settings → System → Sound → More sound settings → Recording. Select the same microphone you use in Voima. Go to Properties → Advanced → Default Format, choose a **48,000 Hz** option and click Apply. Voima requires this sample rate for the APO to work correctly and keep the mix in sync.
+
+## Download
+
+[Installer](https://github.com/AvaToch/Voima/releases/latest/download/Voima-Setup-x64.exe) · [Portable EXE](https://github.com/AvaToch/Voima/releases/latest/download/Voima-Portable-x64.exe) · [SHA-256](https://github.com/AvaToch/Voima/releases/latest/download/SHA256SUMS.txt)
+
+The portable launcher extracts the app and its dependencies next to the EXE. Use a writable folder. The library stays in %LOCALAPPDATA%\Voima. Both editions require administrator approval to connect the APO. Close calls and recordings first. Windows Audio, AudioEndpointBuilder and dependent services will restart.
+
+Midnight is the default carbon and silver theme. Violet, Ocean, Emerald and Light support custom accents. Use Mic preview with headphones to check the input before recording.
 
 ## Quick Start & User Guide
 
-1. From the same release download [Voima-Setup-x64.exe](https://github.com/AvaToch/Voima/releases/latest/download/Voima-Setup-x64.exe) and [SHA256SUMS.txt](https://github.com/AvaToch/Voima/releases/latest/download/SHA256SUMS.txt). Compare the PowerShell hash with the matching filename. Stop if it differs.
+1. Download either EXE and SHA256SUMS.txt from the same release. Compare the PowerShell hash with the matching filename. Stop if it differs.
 
    ```powershell
-   Get-FileHash .\Voima-Setup-x64.exe -Algorithm SHA256
+   Get-FileHash .\Voima-*.exe -Algorithm SHA256
    ```
 
-2. Install and open Voima. Choose your WASAPI output in Settings. Import a short clip as a copy or keep a link to the original file. Test local playback first.
+2. Install Voima or run the portable EXE. Choose your WASAPI output in Settings. Import a short clip as a copy or keep a link to the original file. Test local playback first.
 
-3. Keep ME6S selected in the game. If the APO is inactive, close calls, click Connect and approve UAC. Windows Audio will restart. Monitoring defaults to 75% and has a separate volume control.
+3. Select the same microphone in Voima and in your game. If the APO is inactive, close calls, click Connect and approve UAC. Windows Audio will restart. Monitoring defaults to 75% and has a separate volume control.
 
 4. Ctrl+F7 starts or finishes recording. Ctrl+F8 plays the last take once. Ctrl+F9 loops it. Alt+Esc stops playback and monitoring but leaves recording active. Reassign it in Settings to restore the Windows shortcut.
 
