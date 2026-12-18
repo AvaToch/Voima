@@ -203,7 +203,7 @@
         <!-- Status badge -->
 
         <rect x="44" y="32"
-              width="222" height="28" rx="9"
+              width="270" height="28" rx="9"
               fill="#121215"
               stroke="#3f3f46"/>
 
@@ -215,7 +215,7 @@
               fill="#a1a1aa"
               font-size="11"
               letter-spacing="1.1"
-              class="mono">AVATOCH.DEV • WINDOWS X64</text>
+              class="mono">AVATOCH.GITHUB.IO • WINDOWS X64</text>
 
         <!-- Typography -->
 
@@ -313,7 +313,7 @@
               fill="#71717a"
               font-size="10"
               letter-spacing="1.5"
-              class="mono">03 / AUDIO PROCESSING</text>
+              class="mono">01 / AUDIO PROCESSING</text>
 
         <path d="M800 194H853" stroke="#52525b"/>
 
